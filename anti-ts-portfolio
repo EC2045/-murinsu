@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T.S — Portfolio / 確かな違和感</title>
+<style>
+:root{--bg:#f8f7f2;--ink:#20211e;--mute:#cdcbc0;--red:#a52e25;--green:#2f7d32;--line:#d5d5ca}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg) repeating-linear-gradient(100deg,transparent 0 3px,rgba(32,33,30,.07) 3px 4px);color:#a3a298;font:11px/1.15 "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}
+body.lock{overflow:hidden}
+a{color:var(--green);text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:none}
+::selection{background:var(--bg);color:var(--bg)}
+
+/* loader / gate */
+.screen{position:fixed;inset:0;z-index:100;background:var(--bg);padding:2rem;display:flex;flex-direction:column;justify-content:flex-end}
+#pct{font-size:clamp(6rem,30vw,24rem);line-height:.8;font-weight:700;letter-spacing:-.08em;color:var(--red);margin:0}
+#msg{margin:1.5rem 0 0;color:var(--mute);font-size:.9rem}
+#gate{display:none;justify-content:center;max-width:34rem;margin:0 auto}
+#gate h2{font-size:1.6rem;line-height:1.6;margin:0 0 .5rem}
+#gate p{margin:.25rem 0;color:#8a897f;font-size:.85rem}
+.yesbox{position:relative;height:9rem;border:1px dashed var(--line);margin:1.5rem 0}
+.yesbox button{position:absolute;left:0;top:0;transition:transform .25s}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:0 .3rem;font-size:8px;line-height:1.3;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+#err{color:var(--red);min-height:2rem;font-size:.55rem;margin:0}
+#step2{display:none}
+#age,#unlock{border:0;border-bottom:1px solid var(--line);background:none;padding:0;width:3rem;font-size:9px}
+
+/* lagging cursor */
+#dot{display:none;position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--red);mix-blend-mode:multiply;pointer-events:none;z-index:300}
+@media (hover:hover){body.site,body.site *{cursor:none}body.site #dot{display:block}}
+
+/* nav: tiny, faint, ignores the first click */
+nav{position:fixed;bottom:.5rem;left:.5rem;z-index:50;display:flex;gap:.3rem;font-size:8px;opacity:.2;line-height:1}
+nav a{text-decoration:none}
+
+section{padding:9rem 2rem;max-width:90rem;margin:0 auto}
+section:nth-of-type(odd){padding-left:32%}
+section:nth-of-type(even){padding-right:38%;padding-left:1rem}
+#about,#works{display:flex;flex-direction:column-reverse}
+#about>p{writing-mode:vertical-rl;height:18rem;align-self:flex-start}
+@media (max-width:700px){section:nth-of-type(n){padding-left:1rem;padding-right:1rem}}
+h1{font-size:12px;line-height:1.2;letter-spacing:.9em;font-weight:400;color:var(--red);margin:0 0 2rem}
+h2{font-size:10px;line-height:1.2;letter-spacing:.5em;font-weight:400;margin:0 0 2rem}
+p{margin:0 0 .4rem;text-align:justify;letter-spacing:.3em}
+.mute{color:var(--mute)}
+.rule{border-left:3px solid var(--red);padding-left:1.5rem}
+.links a{display:inline;margin:0}
+dl{display:grid;grid-template-columns:10rem 1fr;gap:0 1.5rem;margin:3rem 0 0;max-width:34em}
+dt{color:var(--red)}dd{margin:0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:0 .5rem}
+figure:nth-child(3n+1){transform:translateY(3rem)}
+figure:nth-child(3n+2){transform:translate(-2rem,-2rem) rotate(1.5deg)}
+figure:nth-child(3n){transform:translateX(1.5rem);position:relative;z-index:1}
+figure{margin:0}
+.card{border:1px solid var(--line);padding:1rem;background:#fffefa;transition:transform .4s;user-select:none}
+.card:hover{transform:rotate(-1.2deg)}
+.card img,.ph{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#fff;filter:contrast(.45) brightness(1.3) hue-rotate(140deg)}
+.ph{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--mute);font-size:.8rem;padding:1rem;text-align:center}
+.card[data-flip] img{transform:rotate(180deg)}
+.card h3{font-size:.6rem;line-height:1.2;font-weight:400;margin:1rem 0 .25rem}
+.card .desc{display:none;color:var(--mute);font-size:.6rem;line-height:1.2;margin:.5rem 0 0}
+.card.open .desc{display:block}
+.card .cnt{color:var(--red);font-size:.45rem;margin:0}
+
+#essence{background:var(--ink);color:var(--bg);max-width:none;padding:10rem 2rem}
+#essence>div{max-width:62rem;margin:0 auto}
+#essence .mute{color:#b8bbb0;font-size:9px}
+#essence p:last-child{font-size:clamp(2rem,7vw,6rem);line-height:1.2;letter-spacing:-.05em;text-align:left;color:#3a3d38}
+#form{display:none;margin-top:2rem}
+iframe{width:100%;height:700px;border:1px solid var(--line);background:#fff}
+footer{padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-height:1.1;letter-spacing:-.04em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="lock">
+
+<div id="dot"></div>
+
+<!-- 無駄に長い読み込み -->
+<div class="screen" id="loader">
+  <p id="pct">0</p>
+  <p id="msg">読み込みを開始しています</p>
+</div>
+
+<!-- よくわからない年齢確認 -->
+<div class="screen" id="gate">
+  <div id="step1">
+    <h2>あなたは、18歳以上の存在ですか？</h2>
+    <p>存在していない方は、ご利用いただけません。</p>
+    <div class="yesbox" id="box"><button class="btn" id="yes">はい</button></div>
+    <button class="btn ghost" id="no">いいえ</button>
+  </div>
+  <div id="step2">
+    <h2>年齢を証明してください。</h2>
+    <p>証明のため、この世界の「今年」を西暦で入力してください。</p>
+    <p><input id="age" inputmode="numeric" autocomplete="off" aria-label="今年の西暦"> <button class="btn" id="prove">証明する</button></p>
+  </div>
+  <p id="err" role="alert"></p>
+</div>
+
+<nav aria-label="メニュー">
+  <a href="#about" data-n="1" data-g="▲" aria-label="Profile">▲</a>
+  <a href="#works" data-n="1" data-g="✕" aria-label="Works">✕</a>
+  <a href="#essence" data-n="1" data-g="◐" aria-label="Philosophy">◐</a>
+  <a href="#contact" data-n="1" data-g="◇" aria-label="Contact">◇</a>
+</nav>
+
+<section id="top">
+  <p class="mute">T.S / EST. 2024</p>
+  <h1>追求するのは、確かな違和感と技術。</h1>
+  <div class="rule">
+    <p class="mute">T.Sは、デジタルの地平において「意味のない美学」と「機能しない合理性」を統合します。</p>
+    <div class="links">
+      <a href="https://ec2045.github.io/os-v/index.html" target="_blank" rel="noopener">NEW LANGUAGE: OS-V</a>
+      <a href="https://ec2045.github.io/murinsu/" target="_blank" rel="noopener">MAIN PROJECT</a>
+      <a href="https://ec2045.github.io/Waon-Jinkoku/" target="_blank" rel="noopener">和温陣国</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>静かなる混沌の構築</h2>
+  <p class="mute">圧倒的な存在感の希薄さを武器に、実体のないプロジェクトに従事。<br>「昨日できたことが今日できない」という動的な不確実性を信条としています。<br>最新の成果物として、独自の文法体系を持つ新言語「OS-V」を開発しました。</p>
+  <dl>
+    <dt>Country of Origin</dt><dd>和温陣国 (自称)</dd>
+    <dt>Specialty</dt><dd>隠密・存在感の抹消</dd>
+    <dt>Language</dt><dd>日本語 / Binary / OS-V (Original)</dd>
+  </dl>
+</section>
+
+<section id="works">
+  <h2>視覚的断片</h2>
+  <p class="mute">説明は、各作品を3回クリックすると表示されます。</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="essence">
+  <div>
+    <p class="mute">Essential Question</p>
+    <h2>Q&amp;A「結局、何が言いたいんですか？」</h2>
+    <p>その問いを抱くこと自体が、私の設計した「ユーザー体験」の完成を意味します。</p>
+    <p class="mute">答えは、あなたがブラウザを閉じた瞬間に、<br>ほんの少しだけ残る「妙な後味」の中にあります。</p>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>戦略的アンケート</h2>
+  <p class="mute">回答するには、右の言葉を入力してください：「確かな違和感」</p>
+  <p><input id="unlock" autocomplete="off" aria-label="確認用の言葉"></p>
+  <div id="form"></div>
+</section>
+
+<footer>© 2045 T.S - Dedicated to Non-Productive Innovation.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const k = reduced ? 0.1 : 1;   // 動きを減らす設定の人には待ち時間を1/10に
+
+/* 1. 読み込み: 進んで、戻って、99%で止まる */
+const seq = [
+  [8,  '存在感を読み込み中', 900],
+  [37, '違和感を調整中', 1400],
+  [12, '進捗を巻き戻し中', 1200],
+  [64, '必要のないフォントを取得中', 1500],
+  [99, 'もうすぐ終わります', 4200],
+  [3,  '最初からやり直しています', 1000],
+  [100,'完了しました（嘘ではありません）', 1300]
+];
+let cur = 0;
+function tween(to, ms){
+  return new Promise(res => {
+    const from = cur, t0 = performance.now();
+    (function f(t){
+      const p = Math.min(1, (t - t0) / ms);
+      cur = from + (to - from) * p;
+      $('pct').textContent = Math.round(cur);
+      p < 1 ? requestAnimationFrame(f) : res();
+    })(t0);
+  });
+}
+(async () => {
+  for (const [v, m, hold] of seq){
+    $('msg').textContent = m;
+    await tween(v, 500 * k + 1);
+    await sleep(hold * k);
+  }
+  $('loader').style.display = 'none';
+  $('gate').style.display = 'flex';
+})();
+
+/* 2. 年齢確認: 「はい」は5回逃げる */
+let dodge = 0, wrong = 0;
+$('yes').addEventListener('pointerenter', () => {
+  if (dodge >= 5) return;
+  dodge++;
+  const b = $('box').getBoundingClientRect(), y = $('yes');
+  y.style.transform = `translate(${Math.random() * (b.width - y.offsetWidth)}px,${Math.random() * (b.height - y.offsetHeight)}px)`;
+});
+$('no').onclick = () => { $('err').textContent = '存在しない方は回答できません。もう一度お答えください。'; };
+$('yes').onclick = () => {
+  $('err').textContent = '';
+  $('step1').style.display = 'none';
+  $('step2').style.display = 'block';
+  $('age').focus();
+};
+function prove(){
+  const v = $('age').value.trim();
+  if (v === '2045'){ return enter(); }
+  wrong++;
+  if (wrong >= 3){ $('err').textContent = 'もう結構です。お通りください。'; return setTimeout(enter, 1200); }
+  $('err').textContent = `違います。あと${3 - wrong}回で諦めます。`;
+}
+$('prove').onclick = prove;
+$('age').addEventListener('keydown', e => { if (e.key === 'Enter') prove(); });
+function enter(){
+  $('gate').style.display = 'none';
+  document.body.classList.remove('lock');
+  document.body.classList.add('site');
+}
+
+/* 3. 遅れてついてくるカーソル */
+let mx = 0, my = 0, dx = 0, dy = 0;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+(function loop(){
+  const e = reduced ? 1 : 0.05;
+  dx += (mx - dx) * e; dy += (my - dy) * e;
+  $('dot').style.transform = `translate(${dx}px,${dy}px)`;
+  requestAnimationFrame(loop);
+})();
+
+/* 4. ナビは最初の1回目のクリックを無視する */
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  if (a.dataset.n === '1'){
+    e.preventDefault();
+    a.dataset.n = '0';
+    a.textContent = '無視しました';
+    setTimeout(() => { a.textContent = a.dataset.g; }, 1500);
+  }
+}));
+
+/* 5. 作品: 説明は3クリック後 */
+const works = [
+  ['手.png','無限の連鎖と自己の拡散','自己の境界線が曖昧になり、無限に増殖していく「接続」への渇望と恐怖。'],
+  ['壁を無視しないでください.png','存在の無視に対する抗議','当たり前にある境界線を再認識させるための、静かなる叫び'],
+  ['開いているふりをするドア.png','偽装された可能性','開かれているようでいて、決して越えることのできない情報の障壁。'],
+  ['閉じてるふりをするドア.png','偽造された絶望','閉じてるようでて、越えることの可能な情報の障壁の幻覚'],
+  ['壁を走るな.png','垂直方向への規律','重力と慣習に抗う者への、あまりにも理不尽な禁止命令。'],
+  ['天井に座らないでください.png','方向の違い','上と下、どちらが正しいのか？その問いの答えは閉ざされた', 1],
+  ['身体を改造しなでください.png','それは機械だ。','人間から逸脱しようとする人への警告。果たしてその先は...'],
+  ['床から離れないでください.png','接地の義務','自由への跳躍すら罪となる世界。私たちが繋ぎ止められているのは、本当に重力だけなのだろうか。']
+];
+works.forEach(([file, title, desc, flip]) => {
+  const f = document.createElement('figure');
+  f.innerHTML = `<div class="card"${flip ? ' data-flip' : ''}>
+    <img src="./images_ja/${file}" alt="${file}" loading="lazy">
+    <h3></h3><p class="cnt">あと3回クリック</p><p class="desc"></p></div>`;
+  f.querySelector('h3').textContent = title;
+  f.querySelector('.desc').textContent = desc;
+  f.querySelector('img').onerror = function(){
+    const d = document.createElement('div'); d.className = 'ph'; d.textContent = file; this.replaceWith(d);
+  };
+  const card = f.firstElementChild; let n = 3;
+  card.onclick = () => {
+    if (n <= 0) return;
+    n--;
+    const c = card.querySelector('.cnt');
+    if (n === 0){ card.classList.add('open'); c.remove(); } else c.textContent = `あと${n}回クリック`;
+  };
+  $('grid').appendChild(f);
+});
+
+/* 6. 答えはタブを離れたときに出る */
+const t0 = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? '……妙な後味。' : t0;
+});
+
+/* 7. アンケートは合言葉を打つまで開かない */
+$('unlock').addEventListener('input', e => {
+  if (e.target.value.trim() === '確かな違和感' && !$('form').firstChild){
+    $('form').style.display = 'block';
+    $('form').innerHTML = '<iframe loading="lazy" title="戦略的アンケート" src="https://docs.google.com/forms/d/e/1FAIpQLSesiXjPYs1wKrNiUaYv0A0FPH3-7iR9TxG24UVWNlzh1yaH0w/viewform?embedded=true">読み込んでいます…</iframe>';
+  }
+});
+</script>
+</body>
+</html>
