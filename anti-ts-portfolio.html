@@ -47,6 +47,7 @@ section:nth-of-type(even){padding-right:38%;padding-left:1rem}
 h1{font-size:12px;line-height:1.2;letter-spacing:.9em;font-weight:400;color:var(--red);margin:0 0 2rem}
 h2{font-size:10px;line-height:1.2;letter-spacing:.5em;font-weight:400;margin:0 0 2rem}
 p{margin:0 0 .4rem;text-align:justify;letter-spacing:.3em}
+.far{white-space:nowrap;letter-spacing:3em}
 .mute{color:var(--mute)}
 .rule{border-left:3px solid var(--red);padding-left:1.5rem}
 .links a{display:inline;margin:0}
@@ -71,10 +72,18 @@ figure{margin:0}
 #essence{background:var(--ink);color:var(--bg);max-width:none;padding:10rem 2rem}
 #essence>div{max-width:62rem;margin:0 auto}
 #essence .mute{color:#b8bbb0;font-size:9px}
-#essence p:last-child{font-size:clamp(2rem,7vw,6rem);line-height:1.2;letter-spacing:-.05em;text-align:left;color:#3a3d38}
+#essence p:last-child{white-space:nowrap;font-size:clamp(2rem,7vw,6rem);line-height:1.2;letter-spacing:-.05em;text-align:left;color:#3a3d38}
 #form{display:none;margin-top:2rem}
 iframe{width:100%;height:700px;border:1px solid var(--line);background:#fff}
-footer{padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-height:1.1;letter-spacing:-.04em}
+footer{white-space:nowrap;padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-height:1.1;letter-spacing:-.04em}
+.flipme{width:max-content;transform:rotate(180deg)}
+body.rot180 .flipme{transform:none}
+body.tablet{font-size:8px;touch-action:manipulation}
+body.tablet p:not(.far){letter-spacing:.5em}
+body.tablet nav{font-size:6px;opacity:.12}
+body.tablet .btn{font-size:6px}
+body.tablet .card h3,body.tablet .card .desc{font-size:.45rem}
+body.tablet section:nth-of-type(odd){padding-left:45%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -115,7 +124,7 @@ footer{padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-he
   <p class="mute">T.S / EST. 2024</p>
   <h1>追求するのは、確かな違和感と技術。</h1>
   <div class="rule">
-    <p class="mute">T.Sは、デジタルの地平において「意味のない美学」と「機能しない合理性」を統合します。</p>
+    <p class="mute far">T.Sは、デジタルの地平において「意味のない美学」と「機能しない合理性」を統合します。</p>
     <div class="links">
       <a href="https://ec2045.github.io/os-v/index.html" target="_blank" rel="noopener">NEW LANGUAGE: OS-V</a>
       <a href="https://ec2045.github.io/murinsu/" target="_blank" rel="noopener">MAIN PROJECT</a>
@@ -136,7 +145,7 @@ footer{padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-he
 
 <section id="works">
   <h2>視覚的断片</h2>
-  <p class="mute">説明は、各作品を3回クリックすると表示されます。</p>
+  <p class="mute far">説明は、各作品を3回クリックすると表示されます。</p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -145,13 +154,14 @@ footer{padding:4rem 2rem;color:var(--ink);font-size:clamp(2rem,7vw,6rem);line-he
     <p class="mute">Essential Question</p>
     <h2>Q&amp;A「結局、何が言いたいんですか？」</h2>
     <p>その問いを抱くこと自体が、私の設計した「ユーザー体験」の完成を意味します。</p>
-    <p class="mute">答えは、あなたがブラウザを閉じた瞬間に、<br>ほんの少しだけ残る「妙な後味」の中にあります。</p>
+    <p class="mute">※ 下の答えは、画面を逆さにしないと正しく読めません。</p>
+    <p class="mute flipme">答えは、あなたがブラウザを閉じた瞬間に、<br>ほんの少しだけ残る「妙な後味」の中にあります。</p>
   </div>
 </section>
 
 <section id="contact">
   <h2>戦略的アンケート</h2>
-  <p class="mute">回答するには、右の言葉を入力してください：「確かな違和感」</p>
+  <p class="mute far">回答するには、右の言葉を入力してください：「確かな違和感」</p>
   <p><input id="unlock" autocomplete="off" aria-label="確認用の言葉"></p>
   <div id="form"></div>
 </section>
@@ -163,6 +173,23 @@ const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const k = reduced ? 0.1 : 1;   // 動きを減らす設定の人には待ち時間を1/10に
+
+/* タブレット判定: タッチ主体で短辺600px以上（?tablet で手元確認可） */
+const tablet = (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) >= 600)
+            || /[?&]tablet/.test(location.search);
+if (tablet){
+  document.body.classList.add('tablet');
+  document.querySelector('meta[name=viewport]').content += ',maximum-scale=1,user-scalable=no';
+}
+
+/* 逆さ判定: 端末が180°回転したら（?upright で手元確認可）逆さ文字が正位置になる */
+const syncRot = () => {
+  const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  document.body.classList.toggle('rot180', Math.abs(a) === 180 || /[?&]upright/.test(location.search));
+};
+syncRot();
+addEventListener('orientationchange', syncRot);
+if (screen.orientation) screen.orientation.addEventListener('change', syncRot);
 
 /* 1. 読み込み: 進んで、戻って、99%で止まる */
 const seq = [
@@ -235,6 +262,42 @@ addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
   $('dot').style.transform = `translate(${dx}px,${dy}px)`;
   requestAnimationFrame(loop);
 })();
+
+/* 3.5 スクロール: 下へ回している途中で、ときどき上へ戻される */
+let back = 0, since = 0;
+const site = () => document.body.classList.contains('site');
+function drift(dy){
+  if (reduced) return dy;            // 動きを減らす設定の人には逆走させない
+  since++;
+  if (back > 0){ back--; return -dy * 1.5; }
+  if (since > (tablet ? 3 : 6) && Math.random() < (tablet ? 0.3 : 0.12)){ back = (tablet ? 8 : 5) + Math.floor(Math.random() * 6); since = 0; }
+  return dy;
+}
+addEventListener('wheel', e => {
+  if (!site()) return;
+  e.preventDefault();
+  const dy = drift(e.deltaY);
+  e.shiftKey ? scrollBy({left: e.deltaY, behavior: 'instant'})
+             : scrollBy({left: e.deltaX, top: dy, behavior: 'instant'});
+}, {passive: false});
+let ty = 0;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, {passive: true});
+addEventListener('touchmove', e => {
+  if (!site()) return;
+  e.preventDefault();
+  const y = e.touches[0].clientY;
+  scrollBy({top: drift(ty - y) * (tablet ? 0.35 : 1), behavior: 'instant'});
+  ty = y;
+}, {passive: false});
+
+/* 3.6 タブレットでは、ダブルタップしないとクリックとして扱わない */
+let lastTap = 0;
+if (tablet) document.addEventListener('click', e => {
+  if (!site() || e.target.closest('input')) return;
+  const now = Date.now();
+  if (now - lastTap > 450){ lastTap = now; e.stopImmediatePropagation(); e.preventDefault(); return; }
+  lastTap = 0;
+}, true);
 
 /* 4. ナビは最初の1回目のクリックを無視する */
 document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
